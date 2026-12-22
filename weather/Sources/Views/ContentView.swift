@@ -14,7 +14,8 @@ import SwiftUI
 struct ContentView: View {
     /// Passed in from App so we never block the main thread on SQLite init.
     /// Nil until the background container setup completes (~100-500ms in).
-    @Binding var modelContainer: ModelContainer?
+    /// Read-only: App is the sole owner, so there is only ever one container.
+    let modelContainer: ModelContainer?
 
     @Environment(LocationManager.self) private var locationManager
     @Environment(WeatherService.self) private var weatherService
@@ -42,8 +43,8 @@ struct ContentView: View {
     // Performance tracking
     private let performanceTracker = PerformanceTracker.shared
 
-    init(modelContainer: Binding<ModelContainer?>) {
-        self._modelContainer = modelContainer
+    init(modelContainer: ModelContainer?) {
+        self.modelContainer = modelContainer
         #if DEBUG
         startupLog("ContentView.init")
         #endif
@@ -106,8 +107,8 @@ struct ContentView: View {
                 #endif
 
                 // Request fresh GPS location (will update via .onChange when ready).
-                // App.init already called requestLocation() if authorized, but
-                // calling again is a no-op — CLLocationManager deduplicates.
+                // LocationManager.init already asked for a one-shot fix if authorized;
+                // this also starts continuous updates in case that request stalls.
                 os_signpost(.begin, log: StartupSignpost.log, name: "GPSRequest")
                 checkAndFetchWeather()
 
@@ -124,28 +125,6 @@ struct ContentView: View {
                 os_signpost(.begin, log: StartupSignpost.log, name: "ContentView.deferredSetup")
                 try? await Task.sleep(for: .milliseconds(300))
 
-                // Initialize ModelContainer off the critical path if not yet ready
-                if modelContainer == nil {
-                    performanceTracker.startTrace("model_container_init")
-                    modelContainer = await Task.detached(priority: .utility) {
-                        try? ModelContainer(for: SavedLocation.self)
-                    }.value
-                    performanceTracker.stopTrace("model_container_init")
-                }
-
-                // Initialize favorites manager (SwiftData fetch)
-                if favoritesManager == nil, let container = modelContainer {
-                    #if DEBUG
-                    let startTime = CFAbsoluteTimeGetCurrent()
-                    #endif
-                    performanceTracker.startTrace("favorites_manager_init")
-                    favoritesManager = FavoritesManager(modelContext: container.mainContext)
-                    performanceTracker.stopTrace("favorites_manager_init")
-                    #if DEBUG
-                    startupLog("FavoritesManager.init: \(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - startTime) * 1_000))ms")
-                    #endif
-                }
-
                 // Restore any existing Live Activity (only if enabled)
                 if settings.liveActivitiesEnabled {
                     performanceTracker.startTrace("live_activity_restore")
@@ -161,6 +140,19 @@ struct ContentView: View {
                 
                 os_signpost(.end, log: StartupSignpost.log, name: "ContentView.deferredSetup")
                 performanceTracker.stopTrace("contentview_deferred_setup")
+            }
+            .task(id: modelContainer != nil) {
+                // Runs again when App publishes the container, however long that takes
+                guard favoritesManager == nil, let container = modelContainer else { return }
+                #if DEBUG
+                let startTime = CFAbsoluteTimeGetCurrent()
+                #endif
+                performanceTracker.startTrace("favorites_manager_init")
+                favoritesManager = FavoritesManager(modelContext: container.mainContext)
+                performanceTracker.stopTrace("favorites_manager_init")
+                #if DEBUG
+                startupLog("FavoritesManager.init: \(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - startTime) * 1_000))ms")
+                #endif
             }
             .onDisappear {
                 // Cancel auto-refresh timer when view is removed to prevent task leak
@@ -253,6 +245,9 @@ struct ContentView: View {
                         }
                     }
                     .environment(favManager)
+                } else {
+                    // Opened before the container finished loading
+                    ProgressView("Loading favorites…")
                 }
             }
             .sheet(isPresented: $showingComparison) {
@@ -757,5 +752,5 @@ struct WelcomeView: View {
 }
 
 #Preview {
-    ContentView(modelContainer: .constant(nil))
+    ContentView(modelContainer: nil)
 }
