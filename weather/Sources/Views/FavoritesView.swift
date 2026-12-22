@@ -35,7 +35,6 @@ struct FavoritesView: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .buttonStyle(.glass)
                 }
                 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -82,9 +81,11 @@ struct FavoritesView: View {
                         // Weather icon or location icon
                         if let weather = locationWeather[location.id.uuidString] {
                             Image(systemName: WeatherCondition(code: weather.current.weatherCode).symbolName)
-                                .font(.title2)
+                                .font(.body)
                                 .symbolRenderingMode(.multicolor)
-                                .frame(width: 40)
+                                .frame(width: 40, height: 40)
+                                // Multicolor clouds are white, so they need a backdrop in light mode
+                                .background(.indigo.gradient, in: Circle())
                         } else {
                             Image(systemName: location.isCurrentLocation ? "location.fill" : "mappin.and.ellipse")
                                 .font(.title2)
