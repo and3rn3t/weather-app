@@ -19,7 +19,12 @@ if (localPropertiesFile.exists()) {
 
 android {
     namespace = "com.andernet.weather"
-    compileSdk = 37
+    // Compose 1.13+ and maps-compose 10 need the 37.1 minor SDK.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.andernet.weather"
