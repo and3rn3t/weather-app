@@ -62,7 +62,7 @@ struct WeatherApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(modelContainer: $modelContainer)
+            ContentView(modelContainer: modelContainer)
                 .environment(themeManager)
                 .environment(locationManager)
                 .environment(weatherService)
@@ -110,6 +110,10 @@ struct WeatherApp: App {
         }
         try? await Task.sleep(for: .milliseconds(100))
         WeatherAppShortcuts.updateAppShortcutParameters()
-        modelContainer = await container
+        // This task runs once per window; never replace a container already in use.
+        let newContainer = await container
+        if modelContainer == nil {
+            modelContainer = newContainer
+        }
     }
 }
