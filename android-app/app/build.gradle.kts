@@ -109,6 +109,9 @@ dependencies {
     // Hilt - Dependency Injection
     implementation("com.google.dagger:hilt-android:2.61")
     ksp("com.google.dagger:hilt-android-compiler:2.61")
+    // Hilt 2.61 pulls in a kotlin-metadata-jvm that only reads up to Kotlin 2.4. Keep this equal to the Kotlin version;
+    // remove it once Hilt ships with 2.5 support.
+    ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
     implementation("androidx.hilt:hilt-navigation-compose:1.4.0")
 
     // Retrofit - Networking
