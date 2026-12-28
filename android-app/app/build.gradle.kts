@@ -149,7 +149,7 @@ dependencies {
 
     // Google Maps SDK
     implementation("com.google.android.gms:play-services-maps:20.1.0")
-    implementation("com.google.maps.android:maps-compose:10.0.0")
+    implementation("com.google.maps.android:maps-compose:10.1.0")
 
     // MPAndroidChart
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
