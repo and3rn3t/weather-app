@@ -1,30 +1,67 @@
 name-template: 'v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 
+# A PR lands in a category by its conventional-commit title or by a label.
+# The title alone is enough, so this works in repos without the autolabel job.
+# A category without `semver-increment` counts as a patch, and so does a PR that
+# matches nothing.
 categories:
+  # `exclusive` keeps `feat!:` from being listed under Features as well.
+  - title: '💥 Breaking Changes'
+    semver-increment: 'major'
+    exclusive: true
+    when:
+      - conventional:
+          breaking: true
+      - label: 'breaking'
+
   - title: '🚀 Features'
-    labels: ['feature', 'enhancement']
+    semver-increment: 'minor'
+    when:
+      - conventional:
+          type: 'feat'
+      - labels: ['feature', 'enhancement']
+
   - title: '🐛 Bug Fixes'
-    labels: ['fix', 'bugfix', 'bug']
+    when:
+      - conventional:
+          type: 'fix'
+      - labels: ['fix', 'bugfix', 'bug']
+
   - title: '🔒 Security'
-    labels: ['security']
+    when:
+      - label: 'security'
+
+  # By scope, not by the `dependencies` label: the path-based labeler puts that
+  # label on every PR that touches package.json. `exclusive` keeps `chore(deps):`
+  # from being listed under Maintenance as well.
+  - title: '⬆️ Dependencies'
+    collapse-after: 5
+    exclusive: true
+    when:
+      - conventional:
+          scopes: ['deps', 'deps-dev']
+
   - title: '🧰 Maintenance'
-    labels: ['chore', 'dependencies', 'ci']
+    when:
+      - conventional:
+          types: ['chore', 'ci', 'build', 'refactor', 'style', 'test', 'perf']
+      - labels: ['chore', 'dependencies', 'ci']
+
   - title: '📝 Documentation'
-    labels: ['documentation', 'docs']
+    when:
+      - conventional:
+          type: 'docs'
+      - labels: ['documentation', 'docs']
 
-version-resolver:
-  major:
-    labels: ['breaking']
-  minor:
-    labels: ['feature', 'enhancement']
-  patch:
-    labels: ['fix', 'bugfix', 'bug', 'chore', 'dependencies', 'security', 'docs']
-  default: patch
+  # Opt-out: add this label by hand to leave a PR out of the notes and the version.
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
 
-# Label PRs from their conventional-commit title so the version resolver works
-# even when nobody labels by hand. `documentation` is left to the path-based
-# labeler (.github/labeler.yml), whose sync-labels would strip a title-based one.
+# Label PRs from their conventional-commit title. Read by the autolabel job, not
+# by the drafter. `documentation` is left to the path-based labeler
+# (.github/labeler.yml), whose sync-labels would strip a title-based one.
 autolabeler:
   - label: 'breaking'
     title:
