@@ -5,7 +5,7 @@ SCHEME = weather
 PROJECT = weather.xcodeproj
 CONFIGURATION_DEBUG = Debug
 CONFIGURATION_RELEASE = Release
-DESTINATION = platform=iOS Simulator,name=iPhone 17 Pro
+DESTINATION = platform=iOS Simulator,name=iPhone Duo
 
 .PHONY: clean build test test-all archive lint format
 
