@@ -47,13 +47,7 @@ widget:
     - any-glob-to-any-file: 'android-app/**/widget/**'
 
 # Type of change labels
-feature:
-  - changed-files:
-    - any-glob-to-any-file: 
-      - 'weather/Sources/**'
-      - 'android-app/app/src/**'
-    - all-globs-to-all-files: '!**/*Test*.swift'
-    - all-globs-to-all-files: '!**/*Test*.kt'
+# `feature` is not here: Release Drafter's autolabeler adds it from `feat:` titles, and paths can't tell a feature from a fix.
 
 tests:
   - changed-files:
@@ -68,7 +62,7 @@ documentation:
   - changed-files:
     - any-glob-to-any-file: 
       - '**/*.md'
-      - '../docs/**'
+      - 'docs/**'
 
 ci-cd:
   - changed-files:
