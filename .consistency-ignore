@@ -1,0 +1,2 @@
+# Its own labels for the iOS app, the Android app and the widget; the template's globs are for web repos
+.github/labeler.yml
