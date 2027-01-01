@@ -36,7 +36,6 @@ Workflow files live in [`.github/workflows/`](workflows/); shared jobs come from
 | Label Sync | `label-sync.yml` | Sync repo labels to `labels.yml` on push to main |
 | Release Drafter | `release-drafter.yml` | Draft release notes from merged PRs (config: `release-drafter.yml`) |
 | Changelog | `changelog.yml` | On publish, generate notes only if the release body is empty |
-| Lighthouse | `lighthouse.yml` | Disabled placeholder (manual only) |
 
 ## Manual runs
 
