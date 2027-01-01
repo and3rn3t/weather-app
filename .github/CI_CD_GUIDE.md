@@ -25,7 +25,7 @@ Workflow files live in [`.github/workflows/`](workflows/); shared jobs come from
 | Dependency Review | `dependency-review.yml` | Flag vulnerable dependency changes in PRs |
 | Actionlint | `actionlint.yml` | Validate workflow YAML |
 | Consistency | `consistency.yml` | Warn when baseline files drift from `ai-template-repo` |
-| Stale Management | `stale.yml` | Close inactive issues/PRs (daily) |
+| Stale Management | `stale.yml` | Close inactive pull requests (daily) |
 | Cache Maintenance | `cache-maintenance.yml` | Warm and prune caches (daily/weekly) |
 
 ### Labels and releases
