@@ -47,8 +47,9 @@ jobs:
             
             Thank you! 🙏
           
-          days-before-issue-stale: 60
-          days-before-issue-close: 7
+          # -1 is never: planned issues may wait for months
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
           stale-issue-label: 'stale'
           exempt-issue-labels: 'keep-open,bug,security,critical,help wanted'
           
